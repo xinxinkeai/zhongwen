@@ -42,14 +42,20 @@
   };
   async function loadBase(){
     if(base) return;
-    try{ const r=await fetch("data.json",{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); base=await r.json(); try{ localStorage.setItem("zh_app_hasbase","1"); }catch(e){}
-      // Phân tích bổ sung (extra.json, extra2.json…): thêm vào thẻ, không ghi đè cái đã có
-      base.cards=base.cards||{};
-      for(const f of ["extra.json","extra2.json","extra3.json","extra4.json","extra5.json"]){
-        try{ const rx=await fetch(f,{cache:"no-cache"}); if(!rx.ok) continue; const ex=await rx.json();
-          for(const id in (ex.cards||{})){ const cur=base.cards[id]||{}; const add=ex.cards[id]; const m={...add,...cur}; for(const k of ["an","ex","exp","exv"]) if(!cur[k]&&add[k]) m[k]=add[k]; base.cards[id]=m; } }catch(e){}
-      } }
-    catch(e){ base={cards:{},progress:{},plan:{},log:{},settings:{}}; window.__noBase=true; }
+    try{ const r=await fetch("data.json",{cache:"no-cache"}); if(!r.ok) throw new Error(r.status); base=await r.json(); try{ localStorage.setItem("zh_app_hasbase","1"); }catch(e){} }
+    catch(e){ base={cards:{},progress:{},plan:{},log:{},settings:{}}; window.__noBase=true; return; }
+    // Từ Boya 3 + phân tích bổ sung (boya3.json, extra.json, extra2.json … extra40.json)
+    base.cards=base.cards||{};
+    const files=["boya3.json","extra.json"]; for(let n=2;n<=40;n++) files.push("extra"+n+".json");
+    const got=await Promise.all(files.map(f=>fetch(f,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)));
+    const byH={};
+    for(const ex of got){ if(!ex||!ex.cards) continue;
+      for(const id in ex.cards){ const cur=base.cards[id]||{}; const add=ex.cards[id]; const m={...add,...cur};
+        for(const k of ["an","ex","exp","exv"]) if(!cur[k]&&add[k]) m[k]=add[k];
+        base.cards[id]=m; if(add.h&&add.an&&!byH[add.h]) byH[add.h]=add; } }
+    // Cùng chữ Hán (từ trùng giữa Boya và HSK): thẻ nào chưa có phân tích thì lấy chung
+    for(const id in base.cards){ const c=base.cards[id]; const a=c&&c.h&&byH[c.h]; if(!a) continue;
+      for(const k of ["an","ex","exp","exv"]) if(!c[k]&&a[k]) c[k]=a[k]; }
   }
   window.claude={use:async name=>{ if(name==="db"){ await loadBase(); return db; } return null; }};
 })();
