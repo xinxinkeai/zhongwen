@@ -56,6 +56,9 @@
     // Cùng chữ Hán (từ trùng giữa Boya và HSK): thẻ nào chưa có phân tích thì lấy chung
     for(const id in base.cards){ const c=base.cards[id]; const a=c&&c.h&&byH[c.h]; if(!a) continue;
       for(const k of ["an","ex","exp","exv"]) if(!c[k]&&a[k]) c[k]=a[k]; }
+    // Bảng tra phân tích theo chữ Hán, dùng để bù cho mọi thẻ còn thiếu (kể cả thẻ Boya dự phòng)
+    const anByH={}; for(const id in base.cards){ const c=base.cards[id]; if(c&&c.h&&c.an&&!anByH[c.h]) anByH[c.h]={an:c.an,ex:c.ex,exp:c.exp,exv:c.exv}; }
+    window.__anByH=anByH;
   }
   window.claude={use:async name=>{ if(name==="db"){ await loadBase(); return db; } return null; }};
 })();
@@ -2094,6 +2097,9 @@ $("bkFile").onchange=async()=>{
         if(t){ if(!prog[t.id]&&t.bseq==null){ t.bseq=c.bseq; t.book=c.book; t.lesson=c.lesson; } return false; }
         if(seenB.has(c.h)) return false; seenB.add(c.h); return true; });
       for(const k in byId) delete byId[k]; for(const c of cards) byId[c.id]=c; }
+    // Bù phân tích theo chữ Hán cho thẻ nào còn thiếu
+    { const A=window.__anByH||{}; for(const c of cards){ const a=c.h&&A[String(c.h).trim()]; if(!a) continue;
+        for(const k of ["an","ex","exp","exv"]) if(!c[k]&&a[k]) c[k]=a[k]; } }
     // Thẻ Boya chưa có trong db: lần đầu cập nhật (phân tích, tách câu) thì ghi cả thẻ vào db
     { const raw=db; db={collection:p=>raw.collection(p), doc:p=>{ const r=raw.doc(p); if(!/^cards\//.test(p)) return r;
         return {get:()=>r.get(), set:d=>r.set(d), delete:()=>r.delete(),
