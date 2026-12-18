@@ -2073,10 +2073,10 @@ $("bkFile").onchange=async()=>{
   if(!db){clearTimeout(timer);$("setup").innerHTML=`<div class="msg err">Trang này cần em đăng nhập Claude để lưu tiến độ.</div>`;return;}
   try{
     const [c1,c2,p1,p2,pl,st,lg,sy]=await Promise.all([
-      db.collection("cards").where("seq","<",600).limit(1000).get(),
-      db.collection("cards").where("seq",">=",600).limit(1000).get(),
-      db.collection("progress").where("box","<",2).limit(1000).get(),
-      db.collection("progress").where("box",">=",2).limit(1000).get(),
+      db.collection("cards").where("seq","<",600).limit(20000).get(),
+      db.collection("cards").where("seq",">=",600).limit(20000).get(),
+      db.collection("progress").where("box","<",2).limit(20000).get(),
+      db.collection("progress").where("box",">=",2).limit(20000).get(),
       db.doc("plan/"+TODAY).get().catch(()=>null),
       db.doc("settings/main").get().catch(()=>null),
       db.collection("log").where("day",">=",addDays(TODAY,-400)).limit(500).get().catch(()=>null),
