@@ -506,10 +506,10 @@ function renderDash(){
   let fc="";
   if(notYet===0) fc="Em đã học hết danh sách, giờ chỉ cần ôn cho thuộc.";
   else if(rate>0){
-    const need=Math.ceil(notYet/rate), finish=addDays(TODAY,need), mastery=addDays(finish,16);
+    const need=Math.ceil(notYet/rate), finish=addDays(TODAY,need), mastery=addDays(finish,9);
     const ok=mastery<=EXAM;
     fc=`Ước tính học xong từ mới ngày <b>${fmt(finish)}</b>, thuộc hết khoảng <b>${fmt(mastery)}</b> (${rateNote}, ~${Math.round(rate*10)/10} từ/ngày). `+
-       (ok?`<span style="color:var(--green)">Kịp trước ngày thi ${fmt(EXAM)}.</span>`:`<span style="color:var(--red)">Chưa kịp ngày thi ${fmt(EXAM)}, cần khoảng ${Math.ceil(notYet/Math.max(1,(Math.round((new Date(EXAM)-new Date(TODAY))/864e5)-16)))} từ/ngày.</span>`);
+       (ok?`<span style="color:var(--green)">Kịp trước ngày thi ${fmt(EXAM)}.</span>`:`<span style="color:var(--red)">Chưa kịp ngày thi ${fmt(EXAM)}, cần khoảng ${Math.ceil(notYet/Math.max(1,(Math.round((new Date(EXAM)-new Date(TODAY))/864e5)-9)))} từ/ngày.</span>`);
   }
   const fl=todayLog&&todayLog.firstTotal?Math.round(todayLog.firstOk*100/todayLog.firstTotal):null;
   el.innerHTML=`<div class="dash">
