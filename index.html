@@ -1260,7 +1260,7 @@ async function startGame(type,fresh){
     try{ await ensureTok(pool); }
     catch(e){ $("gmView").innerHTML=`<div class="hint">${esc(errText(e)||"Chưa chuẩn bị được.")} Tạm dùng cách tách từ đơn giản.</div>`; await new Promise(r=>setTimeout(r,1500)); }
   }
-  if(!fresh){ const st=await loadGame(type); if(st&&!st.fin&&restoreGame(st)){ renderGameMenu(); renderGame(); return; } }
+  if(!fresh){ const st=await loadGame(type); if(st&&!st.fin&&(st.rounds?st.rounds.flat():(st.qs||[]).map(q=>q.id)).every(id=>pool.some(c=>c.id===id))&&restoreGame(st)){ renderGameMenu(); renderGame(); return; } }
   startGameNow(type,pool);
 }
 /* Lưu và tiếp tục trò chơi đang chơi dở */
@@ -1513,7 +1513,7 @@ async function startSp(type,fresh){
   const pool=(type==="dict"||type==="shadow")?spPoolEx():spPool();
   if(!pool.length){ sp=null; renderSpMenu(); if(spPool().length) $("spView").innerHTML=`<div class="hint">Các từ hôm nay chưa có câu ví dụ để làm bài này.</div>`; return; }
   const st=await spLoad(type);
-  if(!fresh&&st&&!st.fin){
+  if(!fresh&&st&&!st.fin&&(st.ids||[]).every(id=>pool.some(c=>c.id===id))){
     const items=st.ids?st.ids.map(id=>byId[id]).filter(Boolean):null;
     sp={type,i:st.i||0,score:st.score||0,res:st.res||[],items,data:st.data||null,draft:""};
     renderSpMenu(); renderSp(); return;
