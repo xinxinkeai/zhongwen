@@ -1177,8 +1177,8 @@ function gamePool(){
   for(const c of cards){
     const p=prog[c.id]; if(!p||p.knownDay||p.last!==TODAY) continue;
     const inPlan=plan&&plan.ids.includes(c.id);
-    const sb=(p.startBox==null?(inPlan?-1:99):p.startBox);
-    if(inPlan||sb<=0) out.push(c);
+    
+    if(inPlan) out.push(c);
   }
   return out;
 }
@@ -1201,8 +1201,8 @@ function seg(s){
 function tokInfo(parts){ return { p:parts.map(x=>x.c?x.c.p:"?").join(" "), m:parts.filter(x=>x.c).map(x=>x.c.h+": "+x.c.m).join(" · ") }; }
 function renderGameMenu(){
   const pool=gamePool();
-  $("gmHint").textContent=pool.length<2?"Em cần học ít nhất 2 từ (từ mới hoặc từ ôn mốc 1 ngày) hôm nay thì mới chơi được nhé."
-    :`Hôm nay có ${pool.length} từ để chơi (từ mới + từ ôn mốc 1 ngày). Mỗi trò đi hết một lượt tất cả các từ. Chọn một trò:`;
+  $("gmHint").textContent=pool.length<2?"Em cần học ít nhất 2 từ mới hôm nay thì mới chơi được nhé."
+    :`Hôm nay có ${pool.length} từ để chơi (chỉ từ mới). Mỗi trò đi hết một lượt tất cả các từ. Chọn một trò:`;
   for(const b of $("gmMenu").querySelectorAll("[data-g]")){ b.classList.toggle("on",!!gm&&gm.type===b.dataset.g); b.onclick=()=>{ sp=null; const sv=$("spView"); if(sv) sv.innerHTML=""; for(const x of $("gmMenu").querySelectorAll("[data-s]")) x.classList.remove("on"); startGame(b.dataset.g); }; }
   for(const b of $("gmMenu").querySelectorAll("[data-s]")){ b.classList.toggle("on",!!sp&&sp.type===b.dataset.s); b.onclick=()=>{ gm=null; $("gmView").innerHTML=""; for(const x of $("gmMenu").querySelectorAll("[data-g]")) x.classList.remove("on"); startSp(b.dataset.s); }; }
   if(!gm) $("gmView").innerHTML="";
@@ -1448,7 +1448,7 @@ function spPoolEx(){ return spPool().filter(c=>c.ex); }
 function renderSpMenu(){
   if(!$("spHint")){ for(const b of $("gmMenu").querySelectorAll("[data-s]")) b.classList.toggle("on",!!sp&&sp.type===b.dataset.s); if(!sp&&$("spView")) $("spView").innerHTML=""; return; }
   const pool=spPool();
-  $("spHint").innerHTML=pool.length?`Hôm nay có <b>${pool.length}</b> từ để luyện (từ mới + từ ôn mốc 1 ngày). Mỗi bài đi hết một lượt tất cả các từ. <b>Nói chuyện tự do</b> và <b>Gọi điện</b> thì lúc nào cũng dùng được. Chọn một bài:`:"Hôm nay em chưa học từ nào, các bài theo từ chưa mở được. <b>Nói chuyện tự do</b> và <b>Gọi điện</b> thì vẫn dùng được nhé.";
+  $("spHint").innerHTML=pool.length?`Hôm nay có <b>${pool.length}</b> từ để luyện (chỉ từ mới). Mỗi bài đi hết một lượt tất cả các từ. <b>Nói chuyện tự do</b> và <b>Gọi điện</b> thì lúc nào cũng dùng được. Chọn một bài:`:"Hôm nay em chưa học từ nào, các bài theo từ chưa mở được. <b>Nói chuyện tự do</b> và <b>Gọi điện</b> thì vẫn dùng được nhé.";
   for(const b of $("spMenu").querySelectorAll("[data-s]")){ b.classList.toggle("on",!!sp&&sp.type===b.dataset.s); b.onclick=()=>startSp(b.dataset.s); }
   if(!sp) $("spView").innerHTML="";
 }
