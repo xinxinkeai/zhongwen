@@ -451,7 +451,7 @@ function twoPass(p){return !p || p.box==null || p.box<=0;}
 function buildQueue(){
   queue=[];
   // bỏ qua từ ôn đã xong trong hôm nay (kể cả xong sau khi mở trang)
-  const revs=revToday.filter(r=>!r.done && !doneRev.has(r.c.id) && !(prog[r.c.id]&&prog[r.c.id].due>TODAY)).sort((a,b)=>(prog[a.c.id].due||"").localeCompare(prog[b.c.id].due||"")||(a.c.seq||0)-(b.c.seq||0));
+  const revs=revToday.filter(r=>!r.done && !doneRev.has(r.c.id) && !(prog[r.c.id]&&prog[r.c.id].due>TODAY)).sort((a,b)=>b.box-a.box||(prog[a.c.id].due||"").localeCompare(prog[b.c.id].due||"")||(a.c.seq||0)-(b.c.seq||0));
   for(const r of revs){
     const p=prog[r.c.id];
     const tp=twoPass(p);
@@ -881,7 +881,7 @@ function renderRev(){
   if(!revToday.length){ el.innerHTML=`<div class="hint" style="margin:0">Hôm nay không có từ nào cần ôn.</div>`; return; }
   const groups={};
   for(const r of revToday){ (groups[r.box]=groups[r.box]||[]).push(r); }
-  const keys=Object.keys(groups).map(Number).sort((a,b)=>a-b);
+  const keys=Object.keys(groups).map(Number).sort((a,b)=>b-a);
   const nDone=revToday.filter(r=>doneRev.has(r.c.id)).length;
   el.innerHTML=`<div class="hint" style="margin:0 0 4px">Hôm nay có <b>${revToday.length}</b> từ cần ôn · đã ôn xong ${nDone}</div>`+
     keys.map(k=>{
