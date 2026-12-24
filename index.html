@@ -448,10 +448,10 @@ function computeRevToday(){
 /* Thẻ cần 2 lượt? từ mới (box<0) hoặc ôn sau 1 ngày (box 0) */
 function twoPass(p){return !p || p.box==null || p.box<=0;}
 
-function isYNew(p){return !!p&&(p.yNew===TODAY||(p.startBox<0&&p.last===addDays(TODAY,-1)));} function buildQueue(){
+function isYNew(p){return !!p&&(p.yNew===TODAY||(p.startBox<0&&p.last===addDays(TODAY,-1)));} function rankW(p){return isYNew(p)?1:(p&&p.failDay>=addDays(TODAY,-1)?2:0);} function buildQueue(){
   queue=[];
   // bỏ qua từ ôn đã xong trong hôm nay (kể cả xong sau khi mở trang)
-  const revs=revToday.filter(r=>!r.done && !doneRev.has(r.c.id) && !(prog[r.c.id]&&prog[r.c.id].due>TODAY)).sort((a,b)=>b.box-a.box||isYNew(prog[a.c.id])-isYNew(prog[b.c.id])||(prog[a.c.id].due||"").localeCompare(prog[b.c.id].due||"")||(a.c.seq||0)-(b.c.seq||0));
+  const revs=revToday.filter(r=>!r.done && !doneRev.has(r.c.id) && !(prog[r.c.id]&&prog[r.c.id].due>TODAY)).sort((a,b)=>b.box-a.box||rankW(prog[a.c.id])-rankW(prog[b.c.id])||(prog[a.c.id].due||"").localeCompare(prog[b.c.id].due||"")||(a.c.seq||0)-(b.c.seq||0));
   for(const r of revs){
     const p=prog[r.c.id];
     const tp=twoPass(p);
@@ -888,7 +888,7 @@ function renderRev(){
       const arr=groups[k];
       const overdue=arr.filter(r=>prog[r.c.id]&&!doneRev.has(r.c.id)&&prog[r.c.id].due<TODAY).length;
       return `<div class="grp">${intervalLabel(k)} · ${arr.length} từ${k===0?" (học 2 lượt)":""}${overdue?` · <span style="color:var(--red)">${overdue} từ quá hạn</span>`:""}</div>`+
-        arr.slice().sort((a,b)=>isYNew(prog[a.c.id])-isYNew(prog[b.c.id])).map(r=>`<div class="item"><span class="h">${esc(r.c.h)}</span><span class="p">${esc(r.c.p)}</span><span class="m">${esc(r.c.m)}</span>${doneRev.has(r.c.id)?'<span class="ok">✓</span>':""}</div>`).join("");
+        arr.slice().sort((a,b)=>rankW(prog[a.c.id])-rankW(prog[b.c.id])).map(r=>`<div class="item"><span class="h">${esc(r.c.h)}</span><span class="p">${esc(r.c.p)}</span><span class="m">${esc(r.c.m)}</span>${doneRev.has(r.c.id)?'<span class="ok">✓</span>':""}</div>`).join("");
     }).join("");
 }
 
