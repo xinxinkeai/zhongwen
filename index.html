@@ -448,7 +448,7 @@ function computeRevToday(){
 /* Thẻ cần 2 lượt? từ mới (box<0) hoặc ôn sau 1 ngày (box 0) */
 function twoPass(p){return !p || p.box==null || p.box<=0;}
 
-function isYNew(p){return !!p&&(p.yNew===TODAY||(p.startBox<0&&p.last===addDays(TODAY,-1)));} function rankW(p){return isYNew(p)?1:(p&&p.failDay>=addDays(TODAY,-1)?2:0);} function buildQueue(){
+function isYNew(p){return !!p&&(p.yNew===TODAY||(p.startBox<0&&p.last===addDays(TODAY,-1)));} function rankW(p){return isYNew(p)?1:0;} function buildQueue(){
   queue=[];
   // bỏ qua từ ôn đã xong trong hôm nay (kể cả xong sau khi mở trang)
   const revs=revToday.filter(r=>!r.done && !doneRev.has(r.c.id) && !(prog[r.c.id]&&prog[r.c.id].due>TODAY)).sort((a,b)=>b.box-a.box||rankW(prog[a.c.id])-rankW(prog[b.c.id])||(prog[a.c.id].due||"").localeCompare(prog[b.c.id].due||"")||(a.c.seq||0)-(b.c.seq||0));
